@@ -1,4 +1,4 @@
-# Fact Network: Design Plan
+# Receipts: Design Plan
 
 Dec 2, 2026 · Matt Etter
 
@@ -64,10 +64,25 @@ A fact's credibility is source quality times fit, adjusted for status; hubs show
 credibility = max(quality × fit, inherited) × status weight
 ```
 
-- **Source quality** comes from a tier ladder, assigned automatically where possible (domain list, DOI lookup). Within the peer-reviewed tier, citation count (via OpenAlex) nudges quality up a little, normalized by field and paper age; a retraction overrides everything. Draft tiers: proof 1.00, primary official data 0.95, peer-reviewed 0.90, nonpartisan research 0.80, fact-checker 0.75, field expert 0.70, news 0.60, opinion and encyclopedia 0.50, political communications and advocacy 0.35, blogs 0.20, social posts 0.05.
+- **Source quality** comes from a tier ladder, assigned automatically where possible (domain list, DOI lookup). Within the peer-reviewed tier, citation count (via OpenAlex) nudges quality up a little, normalized by field and paper age; a retraction overrides everything. Four structural tiers, defined by what a source is rather than who publishes it (table below).
 - **Fit** (0 to 1): does the source actually say this? Rated by users, flagged first by the AI check. A great source that is misquoted scores near zero.
 - **Inherited:** a fact supported by another fact can be as strong as its strongest supporter, but never stronger than its own fit (weakest link).
 - **Status weight:** current 1.0, provisional 0.8, disputed 0.5, superseded 0.3, retracted 0.
+
+**Source tiers**
+
+| Tier | Weight | What belongs here | How it's detected |
+| --- | --- | --- | --- |
+| Primary / official | 0.95 | Government data (BLS, BEA, CBO, Census), legislation, court rulings, raw datasets, official transcripts | Domain list: .gov data agencies, courts, central banks, IMF, UN, WHO |
+| Peer-reviewed | 0.90 | Published academic papers; nudged by field-normalized OpenAlex citations; retracted = 0 | DOI + Crossref lookup |
+| Secondary analysis and reporting | 0.60 | News outlets, think tanks, fact-checkers, advocacy orgs, encyclopedias | Default for established publications; triggers a "link the primary source" prompt |
+| Commentary and social | 0.20 | Blogs, Substack, op-eds, social posts, forums | Default for unrecognized domains and social platforms |
+
+Grouping think tanks, news, fact-checkers, and advocacy into one Secondary tier avoids the biggest bias trap: never having to defend why one think tank outranks another. When a secondary source cites a real BLS or CBO number, the contributor is nudged to attach the primary source directly.
+
+- **Not everything on a .gov domain is primary data.** White House and agency press releases, member-of-Congress pages, and campaign-style pages are political communications and go to Secondary. Court rulings are primary; parties' briefs are arguments and go to Secondary. The domain list needs path-level exceptions.
+- **No 1.00 tier.** 0.95 already reaches the Strong band.
+- **What the bands imply:** one primary source (0.95) scores Strong on its own; one peer-reviewed paper scores Moderate until corroborated; secondary sources alone can never reach Moderate, however many there are. That is intended: reporting points to evidence but is not the evidence.
 
 **Hub display**
 
@@ -88,6 +103,8 @@ Automated checks replace a human gatekeeper on day one; user ratings and reputat
 - AI fit check: "Does this source support this exact fact?" Shows its reasoning as a visible flag.
 - Source tier assigned by domain list or DOI lookup.
 - Duplicate detection: suggests merging near-identical hubs or facts.
+
+**Before automated checks exist (phase 1).** New facts display their credibility band immediately, still labeled "new, unreviewed," and the site relies on good-faith early testers until the phase 2 AI fit check lands. Until a fact is rated or checked, its fit defaults to 0.8, so a misquoted primary source can't show Strong on day one.
 
 **Two contributor scores**
 
@@ -126,7 +143,7 @@ The hub page is the product: most visitors arrive from a shared link or a search
 1. The question or claim.
 2. A 2 to 3 line neutral summary.
 3. Coverage strip (question hubs) or Supports / Challenges / Context strength (statement hubs).
-4. Facts grouped by topic, each showing its band, source, measured-how dates, and status.
+4. Facts grouped by topic, each showing its band, source, and status, with a prominent measured-how badge (data series and date range) inline next to every numeric fact, so methodology differences explain themselves at a glance.
 5. Related questions.
 6. "Have better evidence? Add it." Visible on every hub, never buried.
 
@@ -191,7 +208,7 @@ The app serves both pages and the public API, so the site is its own first API c
 
 ## Roadmap
 
-Phase 1 by Christmas (phase 2 if time allows); everything that depends on many raters waits until there are users to rate.
+Phase 1 by Christmas as a soft target, keeping its full architecture rather than cutting scope (phase 2 if time allows); everything that depends on many raters waits until there are users to rate.
 
 ```mermaid
 flowchart LR
@@ -221,7 +238,7 @@ The biggest risks are an empty site and a gamed site; code is the easy part.
 
 **Open questions**
 
-- Exact tier ladder and status weights: draft values need testing against real disagreements.
+- Status weights and band thresholds need testing against real disagreements.
 - How should coverage be defined for a question hub: by parts the hub author lists, or inferred from topics?
 - When does a disputed fact get resolved, and by whom?
 - Phone verification: needed at launch or only if abuse appears?

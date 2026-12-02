@@ -5,11 +5,11 @@
 </script>
 
 <svelte:head>
-	<title>Chain</title>
+	<title>Receipts</title>
 </svelte:head>
 
 <main>
-	<h1>Chain</h1>
+	<h1>Receipts</h1>
 	<p>Sourced evidence for contested questions. Under construction.</p>
 
 	{#if data.db.ok}

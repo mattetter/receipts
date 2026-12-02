@@ -1,7 +1,7 @@
-# Chain
+# Receipts
 
 An open site where anyone can pose a political question or claim and attach sourced facts. Evidence is scored by
-source quality, never by volume, and the site never issues verdicts. Working name: Chain.
+source quality, never by volume, and the site never issues verdicts. Show me the receipts.
 
 - Design: [docs/design-plan.md](docs/design-plan.md)
 - Task list: [docs/tasks.md](docs/tasks.md)
@@ -13,7 +13,7 @@ SvelteKit (TypeScript) · Postgres · Drizzle ORM · Docker · Caddy on a Hetzne
 
 ## Run it locally
 
-Needs Node 22+ and Docker.
+Needs Node 22.17+ (`nvm use` picks it up from `.nvmrc`) and Docker.
 
 ```sh
 npm install

@@ -8,13 +8,13 @@ Living version: https://claude.ai/artifact/H3RwsK4MmGJbFqXL4717zP (Tasks tab)
 
 Done when: a "hello world" SvelteKit page backed by Postgres is live on a subdomain, deployed by one command, with nightly backups.
 
-- [ ] Pick a project name and register a domain (or use a mattetter.com subdomain for now)
+- [ ] Pick a project name (done: Receipts) and register a domain (or use a mattetter.com subdomain for now)
 - [ ] Create the GitHub repo; add AGPL-3.0 license, README, `.gitignore`
-- [ ] Write `CONTENT_LICENSE.md` stating contributions are CC BY-SA 4.0
-- [ ] Scaffold SvelteKit with TypeScript
-- [ ] Choose a database layer (Drizzle ORM recommended: typed queries, plain SQL migrations)
-- [ ] Local dev: `docker compose` with Postgres; `.env.example` for secrets
-- [ ] Production Dockerfile for the app
+- [x] Write `CONTENT_LICENSE.md` stating contributions are CC BY-SA 4.0
+- [x] Scaffold SvelteKit with TypeScript
+- [x] Choose a database layer (Drizzle ORM recommended: typed queries, plain SQL migrations)
+- [x] Local dev: `docker compose` with Postgres; `.env.example` for secrets
+- [x] Production Dockerfile for the app
 - [ ] Compose file on the VPS: app + Postgres, private network, Postgres not exposed publicly
 - [ ] Caddy route for the subdomain with HTTPS
 - [ ] Deploy script or GitHub Action (build image, push, restart on VPS)

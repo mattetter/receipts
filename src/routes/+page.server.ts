@@ -11,6 +11,10 @@ export const load: PageServerLoad = async () => {
 		);
 		return { db: { ok: true as const, time: row.now, version: row.version } };
 	} catch (err) {
-		return { db: { ok: false as const, error: (err as Error).message } };
+		// Drizzle wraps driver errors ("Failed query: ..."); the real reason is in `cause`.
+		const e = err as Error & { cause?: Error & { code?: string } };
+		const reason = e.cause ? `${e.cause.code ?? ''} ${e.cause.message}`.trim() : e.message;
+		console.error('Database check failed:', reason);
+		return { db: { ok: false as const, error: reason } };
 	}
 };
