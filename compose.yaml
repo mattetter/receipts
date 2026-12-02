@@ -1,0 +1,21 @@
+# Local development: just Postgres. Run the app itself with `npm run dev`.
+#   docker compose up -d     start the database in the background
+#   docker compose down      stop it (data is kept in the named volume)
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: chain
+      POSTGRES_PASSWORD: chain
+      POSTGRES_DB: chain
+    ports:
+      - '127.0.0.1:5432:5432' # only reachable from this machine
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U chain']
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
