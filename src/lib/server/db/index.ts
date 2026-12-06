@@ -8,4 +8,5 @@ import * as schema from './schema.ts';
 // One connection pool for the app. `postgres` handles pooling for us.
 const client = postgres(DATABASE_URL);
 
-export const db = drizzle(client, { schema });
+// casing must match drizzle.config.ts so column names line up.
+export const db = drizzle(client, { schema, casing: 'snake_case' });

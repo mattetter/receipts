@@ -6,7 +6,7 @@ Living version: https://claude.ai/artifact/H3RwsK4MmGJbFqXL4717zP
 
 ## Purpose and goals
 
-An open site where anyone can pose a political question or claim and attach sourced facts, so disagreements get settled by evidence instead of by whoever argues longest.
+An open site where anyone can pose a political question or claim and attach sourced statements, so disagreements get settled by evidence instead of by whoever argues longest.
 
 - **Primary goal:** something to point to when a claim is unsubstantiated or an argument goes in circles. "Don't argue with me, argue with the data. If you have solid evidence, add it."
 - **Stretch goal:** if it becomes popular, be ready to earn modest revenue without compromising neutrality.
@@ -22,43 +22,46 @@ An open site where anyone can pose a political question or claim and attach sour
 
 Trust comes from mechanisms anyone can inspect, never from the owner's judgment.
 
-1. **No verdicts.** The site never says a claim is true or false. It shows sourced facts and how well each side is evidenced. Quality always beats quantity: no pile of weak sources outweighs one strong one.
-2. **Open contribution.** Anyone can create a hub or add a fact. Everything publishes immediately, labeled "new, unreviewed."
+1. **No verdicts.** The site never says a claim is true or false. It shows sourced statements and how well each side is evidenced. Quality always beats quantity: no pile of weak sources outweighs one strong one.
+2. **Open contribution.** Anyone can create a hub or add a statement. Everything publishes immediately, labeled "new, unreviewed."
 3. **The owner is not a gatekeeper.** My account is an ordinary account. Admin powers cover spam and legal problems only, and every admin action goes in a public log with a reason.
 4. **Everything is inspectable.** Open source code (AGPL), a published scoring formula, a public changelog, and a public data dump.
-5. **History is never rewritten.** Facts and scores are versioned; changes add new versions with a reason.
+5. **History is never rewritten.** Statements and scores are versioned; changes add new versions with a reason.
 6. **Neutral wording.** Hubs are phrased as questions where possible, following a written style guide.
+7. **Simple on the surface, exact underneath.** Readers see bands, source types in plain words, and one generated sentence per band saying what holds it back. Scores, weights and formulas stay behind a "How Receipts works" page that links to the exact formula. A model people can't follow reads as bias.
 
 ## Content model
 
-Hubs are questions or claims; facts are sourced statements attached to hubs; sources are where facts come from.
+Hubs are questions or claims; statements are short sourced assertions attached to hubs; sources are where statements come from.
+
+**Terminology.** Evidence items are called *statements*, not facts: calling something a fact presumes it is true before the evidence is weighed, which the no-verdicts principle rules out. The contested thing on a hub is a *claim*.
 
 | Thing | What it is | Key fields |
 | --- | --- | --- |
-| Hub | A question ("How did inflation compare under Trump and Biden?") or a statement ("Trump was better for the economy") | text, type (question or statement), neutral summary |
-| Fact | One sourced statement, short enough to read at a glance | text, primary source, citing source (optional), measured how, status, as-of date |
-| Source | A document a fact comes from | URL, archive URL, publisher, tier, DOI if any |
-| Hub-fact placement | Attaches a fact to a hub | topical category, relation, relevance |
-| Evidence link | Fact A is supported by fact B | no cycles allowed |
+| Hub | A question ("How did inflation compare under Trump and Biden?") or a claim ("Trump was better for the economy") | text, type (question or claim), neutral summary |
+| Statement | One sourced statement, short enough to read at a glance | text, primary source, citing source (optional), measured how, status, as-of date |
+| Source | A document a statement comes from | URL, archive URL, publisher, tier, DOI if any |
+| Hub-statement placement | Attaches a statement to a hub | topical category, relation, relevance |
+| Evidence link | Statement A is supported by statement B | no cycles allowed |
 | Related-question link | Hub A often leads to hub B | can loop freely |
 | Argument trail | A user's saved, shareable path through hubs | ordered list of hubs |
 
-**Measured how.** Every numeric fact records its data series, start date, and end date. Most apparent conflicts in the prototype (21.5% vs 20.1% inflation, 2.1M vs 3.3M jobs lost) were different endpoints, not lies. Shown side by side with their dates, they explain themselves.
+**Measured how.** Every numeric statement records its data series, start date, and end date. Most apparent conflicts in the prototype (21.5% vs 20.1% inflation, 2.1M vs 3.3M jobs lost) were different endpoints, not lies. Shown side by side with their dates, they explain themselves.
 
-**Primary vs citing source.** A fact is scored on the original data (BLS, BEA, CRFB), not on the article that pointed to it. A correct number found on a partisan site becomes a task: "link the primary source."
+**Primary vs citing source.** A statement is scored on the original data (BLS, BEA, CRFB), not on the article that pointed to it. A correct number found on a partisan site becomes a task: "link the primary source."
 
 **Categories.** Two kinds on every placement:
 
 - **Topical:** Inflation, Jobs, Debt, Wages. Neutral by nature.
-- **Relational:** for statement hubs, Supports / Challenges / Context. Placement is rated by users, since deciding a fact "challenges" a claim is a judgment.
+- **Relational:** for claim hubs, Supports / Challenges / Context. Placement is rated by users, since deciding a statement "challenges" a claim is a judgment.
 
-**Versioning and status.** Edits close the current version and add a new one. Each fact has a status: current, provisional (expected revision), disputed, superseded (no penalty), or retracted. Status changes record `known_since`, the date the world learned it, so contributors are judged on what was knowable when they rated.
+**Versioning and status.** Edits close the current version and add a new one. Each statement has a status: current, provisional (expected revision), disputed, superseded (no penalty), or retracted. Status changes record `known_since`, the date the world learned it, so contributors are judged on what was knowable when they rated.
 
 ## Scoring
 
-A fact's credibility is source quality times fit, adjusted for status; hubs show coverage (questions) or evidence strength per side (statements), never a truth score.
+A statement's credibility is source quality times fit, adjusted for status; hubs show coverage (questions) or evidence strength per side (statements), never a truth score.
 
-**Fact credibility**
+**Statement credibility**
 
 ```
 credibility = max(quality × fit, inherited) × status weight
@@ -66,14 +69,14 @@ credibility = max(quality × fit, inherited) × status weight
 
 - **Source quality** comes from a tier ladder, assigned automatically where possible (domain list, DOI lookup). Within the peer-reviewed tier, citation count (via OpenAlex) nudges quality up a little, normalized by field and paper age; a retraction overrides everything. Four structural tiers, defined by what a source is rather than who publishes it (table below).
 - **Fit** (0 to 1): does the source actually say this? Rated by users, flagged first by the AI check. A great source that is misquoted scores near zero.
-- **Inherited:** a fact supported by another fact can be as strong as its strongest supporter, but never stronger than its own fit (weakest link).
+- **Inherited:** a statement supported by another statement can be as strong as its strongest supporter, but never stronger than its own fit (weakest link).
 - **Status weight:** current 1.0, provisional 0.8, disputed 0.5, superseded 0.3, retracted 0.
 
 **Source tiers**
 
 | Tier | Weight | What belongs here | How it's detected |
 | --- | --- | --- | --- |
-| Primary / official | 0.95 | Government data (BLS, BEA, CBO, Census), legislation, court rulings, raw datasets, official transcripts | Domain list: .gov data agencies, courts, central banks, IMF, UN, WHO |
+| Official records and original data | 0.90 | Government statistics (BLS, BEA, CBO, Census), legislation, court rulings, official transcripts, and independent original datasets (e.g. private payroll or price indexes) | Domain list: data agencies, courts, central banks, IMF, UN, WHO; known dataset publishers |
 | Peer-reviewed | 0.90 | Published academic papers; nudged by field-normalized OpenAlex citations; retracted = 0 | DOI + Crossref lookup |
 | Secondary analysis and reporting | 0.60 | News outlets, think tanks, fact-checkers, advocacy orgs, encyclopedias | Default for established publications; triggers a "link the primary source" prompt |
 | Commentary and social | 0.20 | Blogs, Substack, op-eds, social posts, forums | Default for unrecognized domains and social platforms |
@@ -81,15 +84,15 @@ credibility = max(quality × fit, inherited) × status weight
 Grouping think tanks, news, fact-checkers, and advocacy into one Secondary tier avoids the biggest bias trap: never having to defend why one think tank outranks another. When a secondary source cites a real BLS or CBO number, the contributor is nudged to attach the primary source directly.
 
 - **Not everything on a .gov domain is primary data.** White House and agency press releases, member-of-Congress pages, and campaign-style pages are political communications and go to Secondary. Court rulings are primary; parties' briefs are arguments and go to Secondary. The domain list needs path-level exceptions.
-- **No 1.00 tier.** 0.95 already reaches the Strong band.
-- **What the bands imply:** one primary source (0.95) scores Strong on its own; one peer-reviewed paper scores Moderate until corroborated; secondary sources alone can never reach Moderate, however many there are. That is intended: reporting points to evidence but is not the evidence.
+- **Records and studies weigh the same.** Records measure what happened; studies explain why. Ranking one above the other is a judgment critics could fairly attack. Distrust of an official figure is settled on the page: independent data that contradicts it marks it disputed, and agreement raises it.
+- **What the bands imply:** one checked official record or peer-reviewed study (0.90) scores Strong on its own, and Moderate until checked; secondary sources alone can never reach Moderate, however many there are. That is intended: reporting points to evidence but is not the evidence.
 
 **Hub display**
 
 - **Question hubs: coverage.** Is each part of the question answered? ("Trump I: answered. Biden: answered. Trump II: provisional.")
-- **Statement hubs: strength per side.** Supports, Challenges, Context each get a strength. An empty side stays visible as "no evidence yet."
-- **Independence:** facts that trace to the same upstream data count once (ten articles quoting one BLS report are one piece of evidence).
-- **Quality ceiling:** a side's strength can never exceed its single strongest fact. Strength = strongest weight × (1 minus the product of (1 minus weight) over independent facts). Twenty flat-earth sites at 0.2 each score 0.20; one peer-reviewed paper at 0.9 scores 0.81, and a second independent paper raises that to 0.89. Corroboration helps, but only up to the quality of the best evidence, so spamming weak sources is pointless.
+- **Claim hubs: strength per side.** Supports, Challenges, Context each get a strength. An empty side stays visible as "no evidence yet."
+- **Independence:** statements that trace to the same upstream data count once (ten articles quoting one BLS report are one piece of evidence).
+- **Quality ceiling:** a side's strength can never exceed its single strongest statement. Strength = strongest weight × (1 minus the product of (1 minus weight) over independent statements). Twenty flat-earth sites at 0.2 each score 0.20; one peer-reviewed paper at 0.9 scores 0.81, and a second independent paper raises that to 0.89. Corroboration helps, but only up to the quality of the best evidence, so spamming weak sources is pointless.
 - **Bands, not numbers:** Strong, Moderate, Weak, None. Exact decimals invite arguments about the formula; the formula itself is published on a "How scoring works" page.
 
 ## Trust and moderation
@@ -100,11 +103,11 @@ Automated checks replace a human gatekeeper on day one; user ratings and reputat
 
 - Link works, and the page is archived to the Wayback Machine.
 - The quoted number or text actually appears on the page.
-- AI fit check: "Does this source support this exact fact?" Shows its reasoning as a visible flag.
+- AI fit check: "Does this source support this exact statement?" Shows its reasoning as a visible flag.
 - Source tier assigned by domain list or DOI lookup.
-- Duplicate detection: suggests merging near-identical hubs or facts.
+- Duplicate detection: suggests merging near-identical hubs or statements.
 
-**Before automated checks exist (phase 1).** New facts display their credibility band immediately, still labeled "new, unreviewed," and the site relies on good-faith early testers until the phase 2 AI fit check lands. Until a fact is rated or checked, its fit defaults to 0.8, so a misquoted primary source can't show Strong on day one.
+**Before automated checks exist (phase 1).** New statements display their credibility band immediately, still labeled "new, unreviewed," and the site relies on good-faith early testers until the phase 2 AI fit check lands. Until a statement is rated or checked, its fit defaults to 0.8, so a misquoted primary source can't show Strong on day one.
 
 **Two contributor scores**
 
@@ -129,7 +132,7 @@ Automated checks replace a human gatekeeper on day one; user ratings and reputat
 
 1. **Small edits apply immediately** (typos, clarity), with full history and one-click revert. An AI check asks: "Would any evidence support or challenge the new version differently?" If not, it goes through.
 2. **Meaning changes fork.** The editor is offered "create this as a new hub," automatically linked as a related question. The original hub is untouched.
-3. **Statement hubs keep the claim as made.** Only typo fixes. If a claim is worded in a loaded way, anyone can add a neutral question hub alongside it instead of rewording the claim.
+3. **Claim hubs keep the claim as made.** Only typo fixes. If a claim is worded in a loaded way, anyone can add a neutral question hub alongside it instead of rewording the claim.
 4. **Old wordings become search aliases and old URLs redirect,** so shared links never break.
 5. **Merges are the reverse of forks:** duplicate hubs collapse into one, with the other's wording kept as an alias and its placements carried over.
 6. **Edit wars trigger proposal mode.** A hub reverted back and forth stops taking immediate edits; changes become proposals that need bridged ratings. Once there are enough users, this can become the default for popular hubs.
@@ -142,8 +145,8 @@ The hub page is the product: most visitors arrive from a shared link or a search
 
 1. The question or claim.
 2. A 2 to 3 line neutral summary.
-3. Coverage strip (question hubs) or Supports / Challenges / Context strength (statement hubs).
-4. Facts grouped by topic, each showing its band, source, and status, with a prominent measured-how badge (data series and date range) inline next to every numeric fact, so methodology differences explain themselves at a glance.
+3. Coverage strip (question hubs) or Supports / Challenges / Context strength (claim hubs).
+4. Statements grouped by topic, each showing its band, source, and status, with a prominent measured-how badge (data series and date range) inline next to every numeric statement, so methodology differences explain themselves at a glance.
 5. Related questions.
 6. "Have better evidence? Add it." Visible on every hub, never buried.
 
@@ -200,7 +203,7 @@ flowchart LR
   W --> D[Crossref / DOI]
 ```
 
-The app serves both pages and the public API, so the site is its own first API customer. Checks run in the worker so a slow archive or LLM call never blocks a submission; results land as flags on the fact.
+The app serves both pages and the public API, so the site is its own first API customer. Checks run in the worker so a slow archive or LLM call never blocks a submission; results land as flags on the statement.
 
 - **Why SvelteKit:** frontend and API in one project, simpler than Next.js for a new developer.
 - **Why Postgres from day one:** open contribution needs a real database; recursive queries handle evidence chains, and pgvector adds meaning-based search later without a new service.
@@ -212,7 +215,7 @@ Phase 1 by Christmas as a soft target, keeping its full architecture rather than
 
 ```mermaid
 flowchart LR
-  P1[1 Core<br/>accounts + hubs, facts + sources<br/>version history, open submission<br/>share links, no-evidence state] -->|Christmas target:<br/>usable by my brother| P2[2 Auto checks<br/>link + archive, quote match<br/>AI fit check, auto tier<br/>duplicate hints]
+  P1[1 Core<br/>accounts + hubs, statements + sources<br/>version history, open submission<br/>share links, no-evidence state] -->|Christmas target:<br/>usable by my brother| P2[2 Auto checks<br/>link + archive, quote match<br/>AI fit check, auto tier<br/>duplicate hints]
   P2 --> P3[3 Ratings<br/>rate fit and placement<br/>side strength, coverage<br/>argument trails]
   P3 -->|Gate: enough users,<br/>many raters per item| P4[4 Trust<br/>integrity + accuracy scores<br/>hidden tests, bridging<br/>reputation tiers]
   P4 --> P5[5 Search + API<br/>claim matching, pgvector<br/>paid API tiers, MCP server]
@@ -231,23 +234,23 @@ The biggest risks are an empty site and a gamed site; code is the easy part.
 - **Cold start.** Ratings and bridging do nothing with three users. Mitigation: automated checks carry trust early; seed hubs on the arguments that actually come up.
 - **Sock puppets and brigading.** Politics attracts organized groups. Mitigation: account cost, low weight for new accounts, bridging.
 - **Duplicate hubs.** Kialo's messiest content problem. Mitigation: duplicate suggestions at hub creation, merge tools.
-- **Defamation.** Facts about named people can draw lawsuits. Mitigation: stricter sourcing for facts about individuals, takedown process, terms of service.
+- **Defamation.** Statements about named people can draw lawsuits. Mitigation: stricter sourcing for statements about individuals, takedown process, terms of service.
 - **LLM cost and error.** The AI fit check costs money per submission and can be wrong. Mitigation: rate limits, flags only (never blocks), reasoning shown.
-- **Perceived bias.** "It's Matt's site." Mitigation: everything in Core principles, plus seeding facts that cut against my own views.
+- **Perceived bias.** "It's Matt's site." Mitigation: everything in Core principles, plus seeding statements that cut against my own views.
 - **Competition from AI answer engines.** Differentiators: same answer for everyone however it's phrased, cross-spectrum ratings, persistent and correctable content, and serving as a source AIs cite.
 
 **Open questions**
 
 - Status weights and band thresholds need testing against real disagreements.
 - How should coverage be defined for a question hub: by parts the hub author lists, or inferred from topics?
-- When does a disputed fact get resolved, and by whom?
+- When does a disputed statement get resolved, and by whom?
 - Phone verification: needed at launch or only if abuse appears?
 - Proposal mode thresholds: how many reverts trigger it, and how popular a hub must be before it becomes the default.
 
-**Lessons from the spreadsheet prototype** (7 hubs, 37 facts, 30 sources, Nov 2026; see `../prototype/`)
+**Lessons from the spreadsheet prototype** (7 hubs, 37 statements, 30 sources, Nov 2026; see `../prototype/`)
 
-- Grouping by upstream source collapsed nine wage facts into one "independent source," though they answered different parts of the question. Led to coverage scoring for question hubs.
+- Grouping by upstream source collapsed nine wage statements into one "independent source," though they answered different parts of the question. Led to coverage scoring for question hubs.
 - Strong numbers turned up on weak sources (a correct BLS figure via a partisan site). Led to primary vs citing source.
 - Most conflicts were methodology, not lies. Led to measured-how fields.
-- The statement hub came out balanced (Supports and Challenges both moderate). Per-side strength works as intended.
+- The claim hub came out balanced (Supports and Challenges both moderate). Per-side strength works as intended.
 - Data goes stale fast (monthly CPI, annual job revisions). Provisional status and as-of dates are required, not optional.

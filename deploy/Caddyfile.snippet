@@ -1,0 +1,5 @@
+# Add to /etc/caddy/Caddyfile on the VPS, then: sudo systemctl reload caddy
+receipts.mattetter.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8087
+}

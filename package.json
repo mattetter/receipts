@@ -17,7 +17,8 @@
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
-		"start": "node build"
+		"start": "node build",
+		"db:test": "docker compose exec -T db psql -U receipts -d receipts -v ON_ERROR_STOP=1 -q -f - < drizzle/tests/triggers_test.sql"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-node": "^6.0.6",
