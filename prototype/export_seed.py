@@ -43,13 +43,37 @@ TIERS = {
 DATASETS = {
     'BLS-CPI': {'name': 'BLS CPI-U, all items', 'publisher': 'Bureau of Labor Statistics', 'url': 'https://www.bls.gov/cpi/'},
     'BLS-CES': {'name': 'BLS Current Employment Statistics (payrolls)', 'publisher': 'Bureau of Labor Statistics', 'url': 'https://www.bls.gov/ces/'},
-    'BLS-RealEarnings': {'name': 'BLS Real Earnings', 'publisher': 'Bureau of Labor Statistics', 'url': None},
-    'BEA-GDP': {'name': 'BEA real GDP', 'publisher': 'Bureau of Economic Analysis', 'url': None},
-    'Treasury-Debt': {'name': 'U.S. Treasury federal debt', 'publisher': 'U.S. Treasury', 'url': None},
-    'CBO-Projection': {'name': 'CBO budget projections', 'publisher': 'Congressional Budget Office', 'url': None},
+    'BLS-RealEarnings': {'name': 'BLS Real Earnings', 'publisher': 'Bureau of Labor Statistics', 'url': 'https://www.bls.gov/bls/news-release/realer.htm'},
+    'BEA-GDP': {'name': 'BEA real GDP', 'publisher': 'Bureau of Economic Analysis', 'url': 'https://www.bea.gov/data/gdp/gross-domestic-product'},
+    'Treasury-Debt': {'name': 'U.S. Treasury federal debt', 'publisher': 'U.S. Treasury', 'url': 'https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/'},
+    'CBO-Projection': {'name': 'CBO budget projections', 'publisher': 'Congressional Budget Office', 'url': 'https://www.cbo.gov/topics/budget'},
     'CRFB-2024': {'name': 'CRFB, Trump and Biden: The National Debt (2024)', 'publisher': 'Committee for a Responsible Federal Budget', 'url': None},
-    'AER-BlinderWatson': {'name': 'Blinder and Watson, American Economic Review (2016)', 'publisher': 'American Economic Association', 'url': None},
+    'AER-BlinderWatson': {'name': 'Blinder and Watson, American Economic Review (2016)', 'publisher': 'American Economic Association', 'url': 'https://doi.org/10.1257/aer.20140913'},
 }
+
+# The original data behind the news reports, added as citations of their own (Dec 2026) so the sample
+# has official records and a study, not only news. Fit stays empty: nobody has yet checked that each
+# page shows the exact figure, so these score as "not checked yet" until someone does.
+OFFICIAL = {
+    'BLS-CPI': ('primary', 'Consumer Price Index', 'Bureau of Labor Statistics'),
+    'BLS-CES': ('primary', 'Current Employment Statistics (CES)', 'Bureau of Labor Statistics'),
+    'BLS-RealEarnings': ('primary', 'Real Earnings news releases', 'Bureau of Labor Statistics'),
+    'BEA-GDP': ('primary', 'Gross Domestic Product', 'Bureau of Economic Analysis'),
+    'Treasury-Debt': ('primary', 'Debt to the Penny', 'U.S. Treasury, Fiscal Data'),
+    'CBO-Projection': ('primary', 'Budget projections', 'Congressional Budget Office'),
+    'AER-BlinderWatson': ('peer_reviewed', 'Presidents and the US Economy: An Econometric Exploration', 'American Economic Review'),
+}
+
+# Statements that report someone's argument: a data table can't back "X argues...", so they don't get
+# the official citation. (F27 mixes a BLS figure with an economist's argument; it should be split in two.)
+NO_OFFICIAL = {'F20', 'F27'}
+
+
+def snap_relevance(value):
+    # Readers pick one of three: directly (1.0), partly (0.6), background (0.3).
+    v = float(value)
+    return 1.0 if v >= 0.8 else 0.6 if v >= 0.45 else 0.3
+
 
 # Status changes recorded in the prototype, with the reasons and the statement each conflicts with.
 STATUS = {
@@ -88,6 +112,18 @@ sources = [
     for r in rows('Sources')
 ]
 
+# Official sources: reuse a spreadsheet source with the same URL (BLS CPI is already S01).
+official_key = {}
+for code, (tier, title, publisher) in OFFICIAL.items():
+    url = DATASETS[code]['url']
+    match = next((s for s in sources if s['url'] == url), None)
+    if match:
+        match['tier'] = tier
+        official_key[code] = match['key']
+    else:
+        official_key[code] = f'O-{code}'
+        sources.append({'key': f'O-{code}', 'url': url, 'title': title, 'publisher': publisher, 'tier': tier})
+
 statements = []
 for r in rows('Facts'):
     up = r['Upstream data']
@@ -98,7 +134,9 @@ for r in rows('Facts'):
         'text': r['Fact'],
         'asOf': as_of(r['As of']),
         'measure': {'series': measure[0], 'start': measure[1], 'end': measure[2]} if measure else None,
-        'sources': [{'source': r['source_id'], 'dataset': up if up in DATASETS else None}],
+        'sources': [{'source': r['source_id'], 'dataset': up if up in DATASETS else None}]
+        + ([{'source': official_key[up], 'dataset': up}]
+           if up in official_key and official_key[up] != r['source_id'] and r['fact_id'] not in NO_OFFICIAL else []),
         'status': {'to': status[0], 'reason': status[1], 'related': status[2], 'knownSince': '2026-11-04'} if status else None,
     })
 
@@ -108,7 +146,7 @@ hubs = [
 ]
 
 placements = [
-    {'hub': r['hub_id'], 'statement': r['fact_id'], 'topic': r['Topic'], 'relation': r['Relation'].lower(), 'relevance': float(r['Relevance'])}
+    {'hub': r['hub_id'], 'statement': r['fact_id'], 'topic': r['Topic'], 'relation': r['Relation'].lower(), 'relevance': snap_relevance(r['Relevance'])}
     for r in rows('Hub_Facts')
 ]
 

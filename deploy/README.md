@@ -75,6 +75,20 @@ docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T db dropdb -
 These backups live on the same server. Copying them off-server (for example to a Hetzner
 Storage Box) is still to do.
 
+## Email
+
+The site sends two kinds of email: confirm-your-address links and password-reset links. It sends
+them through [Resend](https://resend.com). Without a key, emails are only printed to the app's log
+and nobody receives them, so set this up before inviting anyone.
+
+1. Create a Resend account and add the domain the mail comes from (e.g. `receipts.mattetter.com`).
+2. Resend shows a few DNS records (SPF and DKIM, as TXT records). Add them wherever mattetter.com's
+   DNS is managed, then press Verify in Resend. This is what keeps the mail out of spam folders.
+3. Create an API key with "Sending access" only.
+4. Put it in `deploy/.env` as `RESEND_API_KEY=...`, and set `EMAIL_FROM` to an address on the
+   verified domain. Redeploy.
+5. Test it: sign up with your own address and check the confirm link arrives.
+
 ## Every deploy after that
 
 From the laptop, after pushing to `main`:

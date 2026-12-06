@@ -37,6 +37,7 @@ examples, is at https://claude.ai/artifact/5yyBwYBEGtbYkA6uEnHh25 and stays in s
 | --- | --- | --- | --- |
 | users | 1 | People with accounts | |
 | sessions | 1 | Logged-in sessions | |
+| email_tokens | 1 | One-time links for confirming email and resetting passwords | |
 | hubs | 1 | Questions and statements | hub_versions |
 | hub_edges | 1 | Hub-to-hub links: question parts, and claims supporting/challenging claims; no loops | hub_edge_versions |
 | statements | 1 | Short sourced statements, reusable across hubs | statement_versions |
@@ -67,6 +68,8 @@ Shared column sets, used below:
 **users**: `id` uuid PK · `email` text unique · `password_hash` text (argon2id; email + password login) · `display_name` text · `email_verified_at` timestamptz null (unverified can't write) · `is_admin` bool default false · `created_at`
 
 **sessions**: `id` text PK (hash of the token) · `user_id` → users · `expires_at`
+
+**email_tokens**: `id` text PK (hash of the token in the link) · `user_id` → users · `purpose` enum(verify_email, reset_password) · `email` (the address it was sent to) · `expires_at` (24 hours to confirm, 1 hour to reset) · `created_at`. One live link per person and purpose; used links are deleted.
 
 **hubs**: `id` uuid PK · `slug` text unique · `text` text · `kind` enum(question, claim) · `summary` text null · `state` enum(active, merged) · `merged_into` → hubs null · versioned
 
@@ -111,7 +114,7 @@ Status weights: current 1.0, provisional 0.8, disputed 0.5, superseded 0.3, retr
 Settings: default_fit 0.8, Strong ≥ 0.90, Moderate ≥ 0.70, Weak > 0.
 
 1. **Source weight on a statement** = tier weight × fit (empty fit uses default_fit); 0 if retracted.
-2. **combine(items)**: group by dataset (else by source), keep the strongest per group; then
+2. **combine(items)** (a statement's sources): group by dataset (else by source), keep the strongest per group; then
    `best + (cap of best's tier − best) × (1 − ∏(1 − w) over the other items)`. One item scores its own
    weight; more independent items close part of the gap, never past the cap.
 3. **Statement credibility** = max(own, chain) × status weight, where own = combine(source weights) and each
@@ -119,12 +122,21 @@ Settings: default_fit 0.8, Strong ≥ 0.90, Moderate ≥ 0.70, Weak > 0.
    length is as strong as its weakest link. Loops refused; depth capped at 20. `restates` links take
    the strongest supporter; `derived_from` links take the weakest of all (a comparison is only as strong
    as its weaker half). Adding a link is an edit: logged and revertable.
-4. **Side strength** = combine(weight of each item on that side): a statement weighs credibility × relevance;
-   a child claim weighs its Supports strength × (1 − its Challenges strength) × relevance.
+4. **Side strength** = the weight of its best-supported item (decided Dec 2026). Sources add up behind
+   one statement, but different statements never add up: Biden's inflation figure doesn't make Trump's
+   more certain, and adding statements (or one junk statement) can't move a band. A statement weighs
+   credibility × relevance; a child claim weighs its Supports strength × (1 − its Challenges strength)
+   × relevance; a hub linked as context weighs its coverage × relevance.
 5. **Band** from the thresholds above.
 6. **Question coverage**: each part shows its own band; the question's overall band is its weakest part's.
    A question without parts groups statements by topic.
-7. **Relevance** (0 to 1, on placements and hub links): how directly the item bears on the hub. About 1.0
+7. **Independent items** shown on a side = the independent sources behind its best item.
+8. **Overall** is computed for questions only. A claim used as a part counts by its better-covered side.
+   Hub-to-hub `context` links count on the parent's context side, which never feeds the overall band.
+9. **Implementation**: `src/lib/scoring/score.ts` (pure functions, tested by `npm test`);
+   `src/lib/server/scoring.ts` loads and saves; `npm run db:score` recomputes everything. "Unchecked"
+   is decided by rescoring with every empty fit set to 1 and seeing if the band rises.
+10. **Relevance** (0 to 1, on placements and hub links): how directly the item bears on the hub. About 1.0
    answers it directly, 0.6 partly, 0.3 background. Rated by people from phase 3.
 
 | Example | Strength |
@@ -144,12 +156,15 @@ sentence. No AI call: same input, same sentence, every time. When several apply,
 | Order | Code | When | Sentence |
 | --- | --- | --- | --- |
 | 1 | empty | Nothing on this side | No statements yet. |
-| 2 | disputed | The deciding statement is disputed | Credible sources disagree on this. |
-| 3 | tier_cap | Best source is news, analysis or opinion | So far only news and analysis, no original data or studies. |
-| 4 | weaker_half | A comparison held back by one input | Held back by its weaker half, which cites {source type}. |
-| 5 | unchecked | The default fit holds the band down | The strongest evidence is {source type}, but nobody has checked yet that it says this. |
-| 6 | provisional | Built on early data | Based on early figures that may be revised. |
-| 7 | strong | Nothing limiting | Backed by {source type} from {n} independent sources. |
+| 2 | retracted | The statement itself was retracted (statements only) | This statement was retracted. |
+| 3 | superseded | The deciding statement was replaced by newer figures | Based on figures that newer data has replaced. |
+| 4 | disputed | The deciding statement is disputed | Credible sources disagree on this. |
+| 5 | tier_cap | Best source is news, analysis or opinion | So far only news and analysis, no original data or studies. |
+| 6 | weaker_half | A comparison held back by one input | Held back by its weaker half, which cites {source type}. |
+| 7 | unchecked | The default fit holds the band down | The strongest evidence is {source type}, but nobody has checked yet that it says this. |
+| 8 | provisional | Built on early data | Based on early figures that may be revised. |
+| 9 | indirect | The best evidence only partly bears on the hub (relevance below 1) and the band isn't Strong | The best evidence only partly bears on this. |
+| 10 | strong | Nothing limiting | Backed by {source type} from {n} independent sources. |
 
 Readers see source types in plain words (official record, peer-reviewed study, news report, opinion),
 never tier names or numbers.

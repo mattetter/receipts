@@ -40,7 +40,7 @@ export const sourceTier = pgEnum('source_tier', ['primary', 'peer_reviewed', 'se
 export const tierSetBy = pgEnum('tier_set_by', ['auto', 'person']);
 export const statementLinkKind = pgEnum('statement_link_kind', ['restates', 'derived_from']);
 export const band = pgEnum('band', ['strong', 'moderate', 'weak', 'none']);
-export const reasonCode = pgEnum('reason_code', ['empty', 'disputed', 'tier_cap', 'weaker_half', 'unchecked', 'provisional', 'strong']);
+export const reasonCode = pgEnum('reason_code', ['empty', 'retracted', 'superseded', 'disputed', 'tier_cap', 'weaker_half', 'unchecked', 'provisional', 'indirect', 'strong']);
 // A hub's scores are kept per side; 'overall' is a question's band (its weakest part's).
 export const scoreSide = pgEnum('score_side', ['answer', 'context', 'supports', 'challenges', 'overall']);
 
@@ -87,6 +87,18 @@ export const sessions = pgTable('sessions', {
 	id: text().primaryKey(), // hash of the session token, never the token itself
 	userId: uuid().notNull().references(() => users.id),
 	expiresAt: tz().notNull()
+});
+
+// One-time links sent by email: confirming an address, or resetting a password.
+// Like sessions, only a hash of the token is stored, so a database leak can't be used to log in.
+export const emailTokenPurpose = pgEnum('email_token_purpose', ['verify_email', 'reset_password']);
+export const emailTokens = pgTable('email_tokens', {
+	id: text().primaryKey(), // hash of the token in the link
+	userId: uuid().notNull().references(() => users.id),
+	purpose: emailTokenPurpose().notNull(),
+	email: text().notNull(), // the address it was sent to; a confirm link only counts for that address
+	expiresAt: tz().notNull(),
+	createdAt: tz().notNull().defaultNow()
 });
 
 // ---------- Hubs: questions and claims ----------

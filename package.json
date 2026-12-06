@@ -19,7 +19,9 @@
 		"db:studio": "drizzle-kit studio",
 		"start": "node build",
 		"db:test": "docker compose exec -T db psql -U receipts -d receipts -v ON_ERROR_STOP=1 -q -f - < drizzle/tests/triggers_test.sql",
-		"db:seed": "tsx --env-file=.env scripts/seed.ts"
+		"db:seed": "tsx --env-file=.env scripts/seed.ts && npm run --silent db:score",
+		"test": "tsx --test src/lib/scoring/*.test.ts src/lib/auth/*.test.ts src/lib/sources/*.test.ts",
+		"db:score": "tsx --env-file=.env scripts/score.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-node": "^6.0.6",
@@ -34,6 +36,7 @@
 		"vite": "^8.3.8"
 	},
 	"dependencies": {
+		"@node-rs/argon2": "^2.2.2",
 		"drizzle-orm": "^0.45.4",
 		"postgres": "^4.2.0"
 	},

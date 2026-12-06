@@ -22,6 +22,20 @@
       "when": 1796594627240,
       "tag": "0002_dataset_per_citation",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796595961719,
+      "tag": "0003_reason_codes_for_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796596793218,
+      "tag": "0004_email_tokens",
+      "breakpoints": true
     }
   ]
 }

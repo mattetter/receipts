@@ -17,25 +17,25 @@
    "key": "BLS-RealEarnings",
    "name": "BLS Real Earnings",
    "publisher": "Bureau of Labor Statistics",
-   "url": null
+   "url": "https://www.bls.gov/bls/news-release/realer.htm"
   },
   {
    "key": "BEA-GDP",
    "name": "BEA real GDP",
    "publisher": "Bureau of Economic Analysis",
-   "url": null
+   "url": "https://www.bea.gov/data/gdp/gross-domestic-product"
   },
   {
    "key": "Treasury-Debt",
    "name": "U.S. Treasury federal debt",
    "publisher": "U.S. Treasury",
-   "url": null
+   "url": "https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/"
   },
   {
    "key": "CBO-Projection",
    "name": "CBO budget projections",
    "publisher": "Congressional Budget Office",
-   "url": null
+   "url": "https://www.cbo.gov/topics/budget"
   },
   {
    "key": "CRFB-2024",
@@ -47,7 +47,7 @@
    "key": "AER-BlinderWatson",
    "name": "Blinder and Watson, American Economic Review (2016)",
    "publisher": "American Economic Association",
-   "url": null
+   "url": "https://doi.org/10.1257/aer.20140913"
   }
  ],
  "sources": [
@@ -260,6 +260,48 @@
    "title": "Inflation and wages, 2025",
    "publisher": "Private Enterprise Research Center, Texas A&M",
    "tier": "secondary"
+  },
+  {
+   "key": "O-BLS-CES",
+   "url": "https://www.bls.gov/ces/",
+   "title": "Current Employment Statistics (CES)",
+   "publisher": "Bureau of Labor Statistics",
+   "tier": "primary"
+  },
+  {
+   "key": "O-BLS-RealEarnings",
+   "url": "https://www.bls.gov/bls/news-release/realer.htm",
+   "title": "Real Earnings news releases",
+   "publisher": "Bureau of Labor Statistics",
+   "tier": "primary"
+  },
+  {
+   "key": "O-BEA-GDP",
+   "url": "https://www.bea.gov/data/gdp/gross-domestic-product",
+   "title": "Gross Domestic Product",
+   "publisher": "Bureau of Economic Analysis",
+   "tier": "primary"
+  },
+  {
+   "key": "O-Treasury-Debt",
+   "url": "https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/",
+   "title": "Debt to the Penny",
+   "publisher": "U.S. Treasury, Fiscal Data",
+   "tier": "primary"
+  },
+  {
+   "key": "O-CBO-Projection",
+   "url": "https://www.cbo.gov/topics/budget",
+   "title": "Budget projections",
+   "publisher": "Congressional Budget Office",
+   "tier": "primary"
+  },
+  {
+   "key": "O-AER-BlinderWatson",
+   "url": "https://doi.org/10.1257/aer.20140913",
+   "title": "Presidents and the US Economy: An Econometric Exploration",
+   "publisher": "American Economic Review",
+   "tier": "peer_reviewed"
   }
  ],
  "statements": [
@@ -275,6 +317,10 @@
    "sources": [
     {
      "source": "S02",
+     "dataset": "BLS-CPI"
+    },
+    {
+     "source": "S01",
      "dataset": "BLS-CPI"
     }
    ],
@@ -293,6 +339,10 @@
     {
      "source": "S03",
      "dataset": "BLS-CPI"
+    },
+    {
+     "source": "S01",
+     "dataset": "BLS-CPI"
     }
    ],
    "status": null
@@ -305,6 +355,10 @@
    "sources": [
     {
      "source": "S03",
+     "dataset": "BLS-CPI"
+    },
+    {
+     "source": "S01",
      "dataset": "BLS-CPI"
     }
    ],
@@ -322,6 +376,10 @@
    "sources": [
     {
      "source": "S04",
+     "dataset": "BLS-CPI"
+    },
+    {
+     "source": "S01",
      "dataset": "BLS-CPI"
     }
    ],
@@ -367,6 +425,10 @@
     {
      "source": "S30",
      "dataset": "BLS-RealEarnings"
+    },
+    {
+     "source": "O-BLS-RealEarnings",
+     "dataset": "BLS-RealEarnings"
     }
    ],
    "status": null
@@ -379,6 +441,10 @@
    "sources": [
     {
      "source": "S06",
+     "dataset": "BLS-CES"
+    },
+    {
+     "source": "O-BLS-CES",
      "dataset": "BLS-CES"
     }
    ],
@@ -393,6 +459,10 @@
     {
      "source": "S07",
      "dataset": "BLS-CES"
+    },
+    {
+     "source": "O-BLS-CES",
+     "dataset": "BLS-CES"
     }
    ],
    "status": null
@@ -405,6 +475,10 @@
    "sources": [
     {
      "source": "S06",
+     "dataset": "BLS-CES"
+    },
+    {
+     "source": "O-BLS-CES",
      "dataset": "BLS-CES"
     }
    ],
@@ -424,6 +498,10 @@
     {
      "source": "S10",
      "dataset": "BLS-CES"
+    },
+    {
+     "source": "O-BLS-CES",
+     "dataset": "BLS-CES"
     }
    ],
    "status": null
@@ -436,6 +514,10 @@
    "sources": [
     {
      "source": "S09",
+     "dataset": "BLS-CES"
+    },
+    {
+     "source": "O-BLS-CES",
      "dataset": "BLS-CES"
     }
    ],
@@ -450,6 +532,10 @@
     {
      "source": "S08",
      "dataset": "BLS-CES"
+    },
+    {
+     "source": "O-BLS-CES",
+     "dataset": "BLS-CES"
     }
    ],
    "status": null
@@ -462,6 +548,10 @@
    "sources": [
     {
      "source": "S11",
+     "dataset": "BLS-CES"
+    },
+    {
+     "source": "O-BLS-CES",
      "dataset": "BLS-CES"
     }
    ],
@@ -502,6 +592,10 @@
     {
      "source": "S12",
      "dataset": "Treasury-Debt"
+    },
+    {
+     "source": "O-Treasury-Debt",
+     "dataset": "Treasury-Debt"
     }
    ],
    "status": null
@@ -515,6 +609,10 @@
     {
      "source": "S14",
      "dataset": "Treasury-Debt"
+    },
+    {
+     "source": "O-Treasury-Debt",
+     "dataset": "Treasury-Debt"
     }
    ],
    "status": null
@@ -527,6 +625,10 @@
    "sources": [
     {
      "source": "S15",
+     "dataset": "Treasury-Debt"
+    },
+    {
+     "source": "O-Treasury-Debt",
      "dataset": "Treasury-Debt"
     }
    ],
@@ -554,6 +656,10 @@
     {
      "source": "S17",
      "dataset": "BEA-GDP"
+    },
+    {
+     "source": "O-BEA-GDP",
+     "dataset": "BEA-GDP"
     }
    ],
    "status": null
@@ -566,6 +672,10 @@
    "sources": [
     {
      "source": "S18",
+     "dataset": "BEA-GDP"
+    },
+    {
+     "source": "O-BEA-GDP",
      "dataset": "BEA-GDP"
     }
    ],
@@ -580,6 +690,10 @@
     {
      "source": "S19",
      "dataset": "BEA-GDP"
+    },
+    {
+     "source": "O-BEA-GDP",
+     "dataset": "BEA-GDP"
     }
    ],
    "status": null
@@ -592,6 +706,10 @@
    "sources": [
     {
      "source": "S11",
+     "dataset": "BEA-GDP"
+    },
+    {
+     "source": "O-BEA-GDP",
      "dataset": "BEA-GDP"
     }
    ],
@@ -606,6 +724,10 @@
     {
      "source": "S20",
      "dataset": "BLS-RealEarnings"
+    },
+    {
+     "source": "O-BLS-RealEarnings",
+     "dataset": "BLS-RealEarnings"
     }
    ],
    "status": null
@@ -618,6 +740,10 @@
    "sources": [
     {
      "source": "S20",
+     "dataset": "BLS-RealEarnings"
+    },
+    {
+     "source": "O-BLS-RealEarnings",
      "dataset": "BLS-RealEarnings"
     }
    ],
@@ -645,6 +771,10 @@
     {
      "source": "S22",
      "dataset": "BLS-RealEarnings"
+    },
+    {
+     "source": "O-BLS-RealEarnings",
+     "dataset": "BLS-RealEarnings"
     }
    ],
    "status": null
@@ -658,6 +788,10 @@
     {
      "source": "S23",
      "dataset": "BLS-RealEarnings"
+    },
+    {
+     "source": "O-BLS-RealEarnings",
+     "dataset": "BLS-RealEarnings"
     }
    ],
    "status": null
@@ -670,6 +804,10 @@
    "sources": [
     {
      "source": "S23",
+     "dataset": "BLS-RealEarnings"
+    },
+    {
+     "source": "O-BLS-RealEarnings",
      "dataset": "BLS-RealEarnings"
     }
    ],
@@ -689,6 +827,10 @@
     {
      "source": "S24",
      "dataset": "BLS-RealEarnings"
+    },
+    {
+     "source": "O-BLS-RealEarnings",
+     "dataset": "BLS-RealEarnings"
     }
    ],
    "status": {
@@ -707,6 +849,10 @@
     {
      "source": "S25",
      "dataset": "BLS-RealEarnings"
+    },
+    {
+     "source": "O-BLS-RealEarnings",
+     "dataset": "BLS-RealEarnings"
     }
    ],
    "status": null
@@ -720,6 +866,10 @@
     {
      "source": "S26",
      "dataset": "AER-BlinderWatson"
+    },
+    {
+     "source": "O-AER-BlinderWatson",
+     "dataset": "AER-BlinderWatson"
     }
    ],
    "status": null
@@ -732,6 +882,10 @@
    "sources": [
     {
      "source": "S26",
+     "dataset": "AER-BlinderWatson"
+    },
+    {
+     "source": "O-AER-BlinderWatson",
      "dataset": "AER-BlinderWatson"
     }
    ],
@@ -841,7 +995,7 @@
    "statement": "F03",
    "topic": "Inflation",
    "relation": "answer",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H1",
@@ -855,14 +1009,14 @@
    "statement": "F05",
    "topic": "Inflation",
    "relation": "answer",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H1",
    "statement": "F06",
    "topic": "Methodology",
    "relation": "context",
-   "relevance": 0.8
+   "relevance": 1.0
   },
   {
    "hub": "H2",
@@ -890,7 +1044,7 @@
    "statement": "F12",
    "topic": "Jobs",
    "relation": "answer",
-   "relevance": 0.8
+   "relevance": 1.0
   },
   {
    "hub": "H2",
@@ -904,14 +1058,14 @@
    "statement": "F14",
    "topic": "Jobs",
    "relation": "answer",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H2",
    "statement": "F11",
    "topic": "Jobs",
    "relation": "context",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H3",
@@ -925,7 +1079,7 @@
    "statement": "F17",
    "topic": "Debt",
    "relation": "answer",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H3",
@@ -946,14 +1100,14 @@
    "statement": "F16",
    "topic": "Debt",
    "relation": "context",
-   "relevance": 0.8
+   "relevance": 1.0
   },
   {
    "hub": "H3",
    "statement": "F20",
    "topic": "Debt",
    "relation": "context",
-   "relevance": 0.7
+   "relevance": 0.6
   },
   {
    "hub": "H4",
@@ -967,14 +1121,14 @@
    "statement": "F22",
    "topic": "Growth",
    "relation": "answer",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H4",
    "statement": "F23",
    "topic": "Growth",
    "relation": "answer",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H4",
@@ -1002,7 +1156,7 @@
    "statement": "F26",
    "topic": "Wages",
    "relation": "answer",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H5",
@@ -1037,14 +1191,14 @@
    "statement": "F31",
    "topic": "Wages",
    "relation": "answer",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H5",
    "statement": "F32",
    "topic": "Wages",
    "relation": "answer",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H5",
@@ -1072,56 +1226,56 @@
    "statement": "F35",
    "topic": "Attribution",
    "relation": "answer",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H6",
    "statement": "F36",
    "topic": "Attribution",
    "relation": "answer",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H6",
    "statement": "F37",
    "topic": "Attribution",
    "relation": "answer",
-   "relevance": 0.8
+   "relevance": 1.0
   },
   {
    "hub": "H7",
    "statement": "F01",
    "topic": "Inflation",
    "relation": "supports",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H7",
    "statement": "F02",
    "topic": "Inflation",
    "relation": "supports",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H7",
    "statement": "F25",
    "topic": "Wages",
    "relation": "supports",
-   "relevance": 0.8
+   "relevance": 1.0
   },
   {
    "hub": "H7",
    "statement": "F29",
    "topic": "Wages",
    "relation": "supports",
-   "relevance": 0.8
+   "relevance": 1.0
   },
   {
    "hub": "H7",
    "statement": "F27",
    "topic": "Wages",
    "relation": "supports",
-   "relevance": 0.7
+   "relevance": 0.6
   },
   {
    "hub": "H7",
@@ -1135,56 +1289,56 @@
    "statement": "F21",
    "topic": "Growth",
    "relation": "challenges",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H7",
    "statement": "F23",
    "topic": "Growth",
    "relation": "challenges",
-   "relevance": 0.8
+   "relevance": 1.0
   },
   {
    "hub": "H7",
    "statement": "F10",
    "topic": "Jobs",
    "relation": "challenges",
-   "relevance": 0.8
+   "relevance": 1.0
   },
   {
    "hub": "H7",
    "statement": "F15",
    "topic": "Debt",
    "relation": "challenges",
-   "relevance": 0.8
+   "relevance": 1.0
   },
   {
    "hub": "H7",
    "statement": "F06",
    "topic": "Methodology",
    "relation": "context",
-   "relevance": 0.7
+   "relevance": 0.6
   },
   {
    "hub": "H7",
    "statement": "F11",
    "topic": "Jobs",
    "relation": "context",
-   "relevance": 0.8
+   "relevance": 1.0
   },
   {
    "hub": "H7",
    "statement": "F34",
    "topic": "Attribution",
    "relation": "context",
-   "relevance": 0.9
+   "relevance": 1.0
   },
   {
    "hub": "H7",
    "statement": "F35",
    "topic": "Attribution",
    "relation": "context",
-   "relevance": 0.8
+   "relevance": 1.0
   }
  ],
  "links": [

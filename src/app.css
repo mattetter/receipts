@@ -1,0 +1,127 @@
+/* Site-wide styles. Colors and sizes follow the page designs. */
+:root {
+	--ink: #1a1a1a;
+	--ink-2: #3d3d3a;
+	--muted: #5c5c58;
+	--line: #e2e2de;
+	--line-2: #cfcfca;
+	--paper: #f6f6f4;
+	--card: #ffffff;
+	--blue: #1d4ed8;
+	--blue-dark: #1e3a8a;
+	--blue-soft: #dbe7fe;
+	--claim: #b45309;
+}
+body {
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: Inter, system-ui, sans-serif;
+	line-height: 1.5;
+}
+a {
+	color: var(--blue);
+}
+a:hover {
+	color: var(--blue-dark);
+}
+h1,
+h2,
+p {
+	margin: 0;
+}
+.card {
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+}
+.tag {
+	font-size: 12px;
+	padding: 3px 8px;
+	border-radius: 6px;
+	background: #f0f0ec;
+	color: var(--ink-2);
+}
+.chip {
+	font-size: 12px;
+	padding: 3px 8px;
+	border-radius: 6px;
+	border: 1px solid var(--line-2);
+	color: var(--ink-2);
+}
+.muted {
+	color: var(--muted);
+	font-size: 13px;
+}
+
+/* Forms (sign in, sign up, reset). */
+.form-page {
+	max-width: 420px;
+	margin: 48px auto;
+	padding: 0 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+.form-page h1 {
+	font-size: 28px;
+}
+form.stack {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+label.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 14px;
+	font-weight: 500;
+}
+label.field input {
+	font: inherit;
+	font-size: 16px;
+	padding: 10px 12px;
+	border: 1px solid var(--line-2);
+	border-radius: 8px;
+	background: var(--card);
+}
+.hint {
+	font-weight: 400;
+	color: var(--muted);
+	font-size: 13px;
+}
+button.primary,
+button.secondary {
+	font: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	padding: 11px 18px;
+	border-radius: 8px;
+	cursor: pointer;
+}
+button.primary {
+	background: var(--blue);
+	color: #fff;
+	border: 1px solid var(--blue);
+}
+button.secondary {
+	background: transparent;
+	color: var(--blue);
+	border: 1px solid var(--blue);
+}
+.error {
+	color: #b42318;
+	background: #fef3f2;
+	border: 1px solid #fecdca;
+	border-radius: 8px;
+	padding: 10px 12px;
+	font-size: 14px;
+}
+.notice {
+	background: var(--blue-soft);
+	color: var(--blue-dark);
+	border-radius: 8px;
+	padding: 10px 12px;
+	font-size: 14px;
+}

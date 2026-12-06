@@ -38,15 +38,18 @@ Done when: my brother can open a shared hub link, see sourced statements with th
 
 **Scoring**
 
-- [ ] Statement credibility (quality × fit × status weight, one level of inheritance)
-- [ ] Per-side strength with the quality ceiling and upstream grouping
-- [ ] Recompute on write; store results; band thresholds in config
-- [ ] Unit tests: 20 weak sources vs 1 strong source, duplicates from one upstream, a retracted source
+- [x] Statement credibility (quality × fit × status weight, chains of any length, weakest link)
+- [x] Per-side strength with per-tier caps and dataset grouping; question overall = weakest part
+- [x] Store results; settings in the database; `npm run db:score` recomputes everything
+- [ ] Recompute on write (call `recomputeScores` after each edit, once editing exists)
+- [x] Unit tests: 20 weak sources vs 1 strong source, duplicates from one dataset, retracted, chains, loops (`npm test`)
 
 **Accounts**
 
-- [ ] Email and password sign-up and sign-in (argon2id); new accounts can write right away with low weight and tight limits; email confirmation later; password reset
-- [ ] Rate limits per account and per IP
+- [x] Email and password sign-up and sign-in (argon2id), sign-out, 30-day sessions (hashed tokens)
+- [x] Email confirmation before adding evidence (decided Dec 2026: confirm first); password reset; email via Resend, printed to the terminal in dev
+- [ ] Set up Resend and DNS for the sending domain before inviting anyone (deploy/README.md "Email")
+- [x] Rate limits per IP and per account on sign-in, sign-up, reset and resend (in memory; one process)
 - [ ] Account age and activity recorded for later weighting
 
 **API (the site uses it too)**
@@ -58,14 +61,19 @@ Done when: my brother can open a shared hub link, see sourced statements with th
 **Pages**
 
 - [ ] Home: search first; no results offers "Create this as a claim or question"; below it a changing mix of popular hubs and their neighbors
-- [ ] Hub page: question, summary, strength strip, statements grouped by topic and sorted by credibility, weak statements collapsed, related questions, "Add evidence" button
+- [x] Hub page (`/q/[slug]`): question or claim layout, overall band and reason, parts, sides sorted by credibility, weak statements folded, sources, related questions
+- [x] "Add a statement" links on each side and at the bottom of hub pages
+- [ ] Hub page, still to do: statements grouped by topic within a side, history link, statement detail page
+- [x] Temporary home page: list of questions and claims with their bands
 - [ ] "No evidence yet" state for an empty side
-- [ ] Add-statement page (one page, sections appear as you go): source first with auto-detected type and dataset, exact quote, one-sentence statement with tips and loaded-word flags, measured-how only when there's a number, relevance as three choices, duplicate check offering "add my source to it", live preview
+- [x] Add-statement page (`/q/[slug]/add`): source first with recognized type, dataset, exact quote (required with a number), one sentence, measured-how, side, relevance as three choices, topic, live preview; confirmed accounts only; 30 per hour
+- [ ] Add-statement, still to do: loaded-word flags, duplicate check offering "add my source to it", creating a new dataset
+- [ ] Add a source to an existing statement; check a citation (set its fit), which is what lifts "not checked yet"
 - [ ] Create-hub page: question or claim, claims kept as written, live duplicate suggestions, optional connect (supports / challenges / context / related), offer to start the neutral question
 - [ ] Statement detail page: source, tier, fit, status, version history
 - [ ] Public changelog page; public admin log page
 - [ ] "How Receipts works" page in plain language, linked from every band, with the exact formula at the bottom
-- [ ] Band reason codes: record the limiting factor while scoring; sentence templates; source types shown in plain words
+- [x] Band reason codes: record the limiting factor while scoring; sentence templates; source types shown in plain words
 - [ ] Local map at the top of each hub page, collapsed by default; list fallback on phones
 - [ ] Show the claim page to 3 people and ask: what is this page telling you, and why does this side say Moderate?
 - [ ] Keyword search (Postgres full-text)
@@ -92,7 +100,8 @@ Done when: every new statement gets link, archive, quote, fit, and tier checks w
 - [ ] AI fit check: prompt, model choice, structured output (supports / partly / doesn't, plus reasoning)
 - [ ] AI check budget: per-account daily cap, global monthly cap, caching by source and statement
 - [ ] Evaluate the AI check on the prototype's 37 statements before trusting it
-- [ ] Auto tier: domain list (government data agencies, IFCN fact-checkers, known advocacy orgs) as editable config
+- [x] Auto tier, first version: known-site list in `src/lib/sources/recognize.ts` (agencies, any .gov, journals, major news across the spectrum, fact-checkers; opinion paths count as opinion; unknown sites lowest)
+- [ ] Auto tier: IFCN fact-checker list, advocacy orgs, a way to flag "this isn't right"
 - [ ] DOI detection and Crossref lookup for peer-reviewed status
 - [ ] Retraction check (Retraction Watch data via Crossref)
 - [ ] Citation count adjustment via OpenAlex, normalized by field and year

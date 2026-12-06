@@ -12,6 +12,11 @@ services:
       DATABASE_URL: postgres://receipts:${POSTGRES_PASSWORD}@db:5432/receipts
       ORIGIN: ${ORIGIN}      # public URL; SvelteKit uses it for form security checks
       PORT: 3000
+      # Caddy passes the visitor's IP in X-Forwarded-For; rate limits need it.
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: 1
+      RESEND_API_KEY: ${RESEND_API_KEY}
+      EMAIL_FROM: ${EMAIL_FROM}
     ports:
       - '127.0.0.1:8087:3000'   # only Caddy (on the same machine) can reach it
     depends_on:
