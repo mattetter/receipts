@@ -68,7 +68,10 @@ Done when: my brother can open a shared hub link, see sourced statements with th
 - [ ] "No evidence yet" state for an empty side
 - [x] Add-statement page (`/q/[slug]/add`): source first with recognized type, dataset, exact quote (required with a number), one sentence, measured-how, side, relevance as three choices, topic, live preview; confirmed accounts only; 30 per hour
 - [ ] Add-statement, still to do: loaded-word flags, duplicate check offering "add my source to it", creating a new dataset
-- [ ] Add a source to an existing statement; check a citation (set its fit), which is what lifts "not checked yet"
+- [x] Statement page (`/s/[id]`): sources with quotes and checks, connections, used on; hub cards link to it
+- [x] Check a citation (one check from someone other than who added it; fit = average of checks; note required for "doesn't support")
+- [x] Add a source to an existing statement
+- [ ] Statement page, still to do: edit wording (with reason), mark disputed, history, report a problem
 - [ ] Create-hub page: question or claim, claims kept as written, live duplicate suggestions, optional connect (supports / challenges / context / related), offer to start the neutral question
 - [ ] Statement detail page: source, tier, fit, status, version history
 - [ ] Public changelog page; public admin log page

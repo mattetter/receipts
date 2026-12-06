@@ -206,6 +206,8 @@ test('reason codes, first match wins', () => {
 	assert.equal(code([cite('primary', { fit: null })]), 'unchecked');
 	assert.equal(code([cite('primary')], 'provisional'), 'provisional');
 	assert.equal(code([cite('primary')]), 'strong');
+	// Checked and found not to support it: fit 0.
+	assert.equal(code([cite('primary', { fit: 0 })]), 'unsupported');
 	// Unchecked but already Strong: nothing to blame on the check.
 	assert.equal(code([cite('primary', { fit: null }), cite('peer_reviewed', { fit: null }), cite('primary', { fit: null })]), 'strong');
 });

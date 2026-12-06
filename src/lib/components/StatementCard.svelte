@@ -12,9 +12,10 @@
 		<BandPill band={s.band} />
 		{#if STATUS[s.status]}<span class="status">{STATUS[s.status]}</span>{/if}
 		{#if s.unchecked}<span class="tag">Not checked yet</span>{/if}
+		{#if s.checked}<span class="tag">Checked</span>{/if}
 		{#if s.relevance}<span class="tag">{s.relevance}</span>{/if}
 	</div>
-	<p class="text">{s.text}</p>
+	<p class="text"><a class="statement-link" href="/s/{s.id}">{s.text}</a></p>
 	{#if s.measure}<span class="chip measure">{s.measure}</span>{/if}
 	{#if s.reason}<p class="reason">{s.reason}</p>{/if}
 	{#if s.sourceLine}
@@ -46,6 +47,13 @@
 	article:target {
 		border-color: var(--blue);
 		box-shadow: 0 0 0 3px var(--blue-soft);
+	}
+	.statement-link {
+		color: inherit;
+		text-decoration: none;
+	}
+	.statement-link:hover {
+		text-decoration: underline;
 	}
 	.faded {
 		opacity: 0.8;

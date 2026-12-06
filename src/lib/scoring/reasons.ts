@@ -36,6 +36,8 @@ export function reasonSentence(reason: Reason): string {
 			return `The strongest evidence is ${one}, but nobody has checked yet that it says this.`;
 		case 'provisional':
 			return 'Based on early figures that may be revised.';
+		case 'unsupported':
+			return "Checkers found its sources don't support it.";
 		case 'indirect':
 			return 'The best evidence only partly bears on this.';
 		case 'strong': {

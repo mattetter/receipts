@@ -43,7 +43,7 @@ function idOf(map: Map<string, string>, key: string, what: string): string {
 await db.transaction(async (tx) => {
 	// 1. Wipe content. TRUNCATE skips row triggers, so this doesn't fill the history tables.
 	await tx.execute(sql`
-		TRUNCATE hub_scores, statement_scores, status_events, statement_links,
+		TRUNCATE hub_scores, statement_scores, status_events, statement_links, citation_checks,
 			hub_statements, hub_statement_versions, statement_sources, statement_source_versions,
 			sources, source_versions, datasets, statements, statement_versions,
 			hub_edges, hub_edge_versions, hubs, hub_versions, topics,

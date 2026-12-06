@@ -40,7 +40,7 @@ export const sourceTier = pgEnum('source_tier', ['primary', 'peer_reviewed', 'se
 export const tierSetBy = pgEnum('tier_set_by', ['auto', 'person']);
 export const statementLinkKind = pgEnum('statement_link_kind', ['restates', 'derived_from']);
 export const band = pgEnum('band', ['strong', 'moderate', 'weak', 'none']);
-export const reasonCode = pgEnum('reason_code', ['empty', 'retracted', 'superseded', 'disputed', 'tier_cap', 'weaker_half', 'unchecked', 'provisional', 'indirect', 'strong']);
+export const reasonCode = pgEnum('reason_code', ['empty', 'retracted', 'superseded', 'disputed', 'tier_cap', 'weaker_half', 'unchecked', 'provisional', 'indirect', 'strong', 'unsupported']);
 // A hub's scores are kept per side; 'overall' is a question's band (its weakest part's).
 export const scoreSide = pgEnum('score_side', ['answer', 'context', 'supports', 'challenges', 'overall']);
 
@@ -271,6 +271,28 @@ export const statementLinks = pgTable(
 		check('statement_links_not_self', sql`${t.statementId} <> ${t.supporterStatementId}`),
 		check('statement_links_fit_range', sql`${t.fit} is null or ${t.fit} between 0 and 1`)
 	]
+);
+
+// People checking a citation: is the quote on the page, and does it support the statement?
+// One check per person per citation (checking again replaces it). The citation's fit is the
+// average of its checks; the person who added a citation can't check it.
+export const checkVerdict = pgEnum('check_verdict', ['supports', 'partly', 'does_not_support', 'quote_missing']);
+export const citationChecks = pgTable(
+	'citation_checks',
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		statementSourceId: uuid()
+			.notNull()
+			.references(() => statementSources.id),
+		userId: uuid()
+			.notNull()
+			.references(() => users.id),
+		verdict: checkVerdict().notNull(),
+		note: text(),
+		createdAt: tz().notNull().defaultNow(),
+		updatedAt: tz().notNull().defaultNow()
+	},
+	(t) => [unique().on(t.statementSourceId, t.userId), check('citation_checks_note_length', sql`length(${t.note}) <= 500`)]
 );
 
 // ---------- Placing statements on hubs ----------

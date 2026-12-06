@@ -38,6 +38,7 @@ examples, is at https://claude.ai/artifact/5yyBwYBEGtbYkA6uEnHh25 and stays in s
 | users | 1 | People with accounts | |
 | sessions | 1 | Logged-in sessions | |
 | email_tokens | 1 | One-time links for confirming email and resetting passwords | |
+| citation_checks | 1 | People checking that a citation's quote is on the page and supports the statement | |
 | hubs | 1 | Questions and statements | hub_versions |
 | hub_edges | 1 | Hub-to-hub links: question parts, and claims supporting/challenging claims; no loops | hub_edge_versions |
 | statements | 1 | Short sourced statements, reusable across hubs | statement_versions |
@@ -70,6 +71,8 @@ Shared column sets, used below:
 **sessions**: `id` text PK (hash of the token) · `user_id` → users · `expires_at`
 
 **email_tokens**: `id` text PK (hash of the token in the link) · `user_id` → users · `purpose` enum(verify_email, reset_password) · `email` (the address it was sent to) · `expires_at` (24 hours to confirm, 1 hour to reset) · `created_at`. One live link per person and purpose; used links are deleted.
+
+**citation_checks**: `id` uuid PK · `statement_source_id` → statement_sources · `user_id` → users · `verdict` enum(supports, partly, does_not_support, quote_missing) · `note` text ≤500 null (required when it doesn't support) · `created_at`, `updated_at`. One per person per citation; checking again replaces it. Decided Dec 2026: one check is enough, from anyone confirmed except whoever added the citation; checker names are public. The citation's `fit` = the average of its checks (supports 1, partly 0.6, the other two 0), written through the history trigger with the checker as `updated_by`.
 
 **hubs**: `id` uuid PK · `slug` text unique · `text` text · `kind` enum(question, claim) · `summary` text null · `state` enum(active, merged) · `merged_into` → hubs null · versioned
 

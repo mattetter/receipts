@@ -25,7 +25,8 @@ export type ReasonCode =
 	| 'unchecked'
 	| 'provisional'
 	| 'indirect'
-	| 'strong';
+	| 'strong'
+	| 'unsupported';
 
 export interface Rules {
 	tiers: Record<Tier, { weight: number; cap: number }>;
@@ -388,6 +389,8 @@ function reasonFor(
 	const st = best.statement;
 	const tier = best.tier ?? undefined;
 	if (st?.status === 'retracted') return { code: 'retracted' };
+	// Has sources, but checkers found none of them support it.
+	if (st && st.hasEvidence && st.credibility === 0) return { code: 'unsupported' };
 	if (st?.status === 'superseded') return { code: 'superseded' };
 	if (st?.status === 'disputed') return { code: 'disputed' };
 	if (tier && LOW_TIERS.includes(tier)) return { code: 'tier_cap', params: { tier } };

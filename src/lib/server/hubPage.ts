@@ -29,6 +29,7 @@ export interface StatementView {
 	relevance: string | null; // shown when it doesn't bear directly on the hub
 	status: string;
 	unchecked: boolean;
+	checked: boolean; // at least one source checked and found to support it
 	reason: string | null; // shown when something holds it back
 	measure: string | null;
 	sourceLine: string | null;
@@ -106,6 +107,7 @@ export async function getHubPage(slug: string) {
 			relevance: relevance >= 0.8 ? null : relevance >= 0.45 ? 'Partly relevant' : 'Background',
 			status: p.status,
 			unchecked: cites.length > 0 && cites.every((c) => c.fit === null),
+			checked: cites.some((c) => c.fit !== null && Number(c.fit) >= 0.8),
 			reason: showReason ? sentence(p.reasonCode!, p.reasonParams) : null,
 			measure: p.measureSeries
 				? [p.measureSeries, p.measureStart && p.measureEnd ? `${month(p.measureStart)} to ${month(p.measureEnd)}` : null]
