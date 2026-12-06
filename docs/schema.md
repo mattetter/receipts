@@ -9,8 +9,10 @@ examples, is at https://claude.ai/artifact/5yyBwYBEGtbYkA6uEnHh25 and stays in s
   relation and relevance are set separately on each hub (`hub_statements`).
 - **A statement can have many sources.** Fit ("does this source say this?") is stored per source, in
   `statement_sources`. Extra sources add weight up to a cap set by the best source's tier.
-- **Shared upstream data is a table.** `datasets` (e.g. BLS CPI-U). Sources that trace to the same
-  dataset count as one piece of evidence. A source with no dataset counts as independent.
+- **Shared upstream data is a table.** `datasets` (e.g. BLS CPI-U, or one report). The dataset is set
+  on each citation (`statement_sources`), not on the source, because one article can cite several
+  datasets. Citations that trace to the same dataset count as one piece of evidence; with no
+  dataset, citations of the same source count as one.
 - **Hubs link to hubs** in one table, `hub_edges`, with a relation: `part` (a piece of a question),
   `supports` / `challenges` / `context` (a claim bearing on another claim), or `related` (a suggested next
   question, with a `prompt`). Links are ordered, reusable
@@ -76,9 +78,9 @@ Shared column sets, used below:
 
 **datasets**: `id` uuid PK · `name` text unique · `publisher` text · `url` text null · `created_by`, `created_at`
 
-**sources**: `id` uuid PK · `url` text unique (normalized) · `archive_url` null · `title`, `publisher` null · `published_on` date null · `tier` enum(primary, peer_reviewed, secondary, commentary) default commentary · `tier_set_by` enum(auto, person) · `doi` text unique null · `dataset_id` → datasets null · `is_retracted` bool default false · versioned
+**sources**: `id` uuid PK · `url` text unique (normalized) · `archive_url` null · `title`, `publisher` null · `published_on` date null · `tier` enum(primary, peer_reviewed, secondary, commentary) default commentary · `tier_set_by` enum(auto, person) · `doi` text unique null · `is_retracted` bool default false · versioned
 
-**statement_sources**: `id` uuid PK, unique (statement_id, source_id) · `statement_id` → statements · `source_id` → sources · `quote` text null · `fit` numeric(3,2) null (null = unreviewed → default_fit) · versioned + removed_*
+**statement_sources**: `id` uuid PK, unique (statement_id, source_id) · `statement_id` → statements · `source_id` → sources · `quote` text null · `fit` numeric(3,2) null (null = unreviewed → default_fit) · `dataset_id` → datasets null · versioned + removed_*
 
 **statement_links**: `statement_id` → statements (supported), `supporter_statement_id` → statements (PK together; loop-refusing trigger) · `kind` enum(restates, derived_from): restates = any one supporter is enough, derived_from = all are required · `fit` numeric(3,2) null · removable
 
@@ -109,7 +111,7 @@ Status weights: current 1.0, provisional 0.8, disputed 0.5, superseded 0.3, retr
 Settings: default_fit 0.8, Strong ≥ 0.90, Moderate ≥ 0.70, Weak > 0.
 
 1. **Source weight on a statement** = tier weight × fit (empty fit uses default_fit); 0 if retracted.
-2. **combine(items)**: group by dataset, keep the strongest per group; then
+2. **combine(items)**: group by dataset (else by source), keep the strongest per group; then
    `best + (cap of best's tier − best) × (1 − ∏(1 − w) over the other items)`. One item scores its own
    weight; more independent items close part of the gap, never past the cap.
 3. **Statement credibility** = max(own, chain) × status weight, where own = combine(source weights) and each

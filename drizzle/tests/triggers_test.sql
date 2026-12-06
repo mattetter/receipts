@@ -1,7 +1,7 @@
 -- Checks that the database rules work. Run against a fresh, migrated database:
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/tests/triggers_test.sql
 -- Everything runs inside a transaction that is rolled back, so it leaves no data behind.
--- Each check prints PASS or stops with an error.
+-- Each check prints PASS or stops with an error. Safe to run on a seeded database too.
 BEGIN;
 
 INSERT INTO users (id, email, password_hash, display_name)
@@ -81,6 +81,23 @@ DO $$ BEGIN
 	EXCEPTION WHEN check_violation THEN
 		RAISE NOTICE 'PASS statement length';
 	END;
+END $$;
+
+-- History survives added columns: statement_sources.dataset_id was added after its history
+-- table's version_id, and editing it must still keep the old row.
+INSERT INTO datasets (id, name, publisher, created_by)
+VALUES ('30000000-0000-0000-0000-000000000001', 'Test series', 'Test agency', '00000000-0000-0000-0000-000000000001');
+INSERT INTO sources (id, url, created_by, updated_by)
+VALUES ('40000000-0000-0000-0000-000000000001', 'https://example.com/a', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001');
+INSERT INTO statement_sources (statement_id, source_id, created_by, updated_by)
+VALUES ('20000000-0000-0000-0000-000000000002', '40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001');
+UPDATE statement_sources SET dataset_id = '30000000-0000-0000-0000-000000000001', fit = 0.9
+WHERE source_id = '40000000-0000-0000-0000-000000000001';
+DO $$ BEGIN
+	ASSERT (SELECT dataset_id FROM statement_source_versions WHERE source_id = '40000000-0000-0000-0000-000000000001') IS NULL, 'history should hold the old (empty) dataset';
+	ASSERT (SELECT fit FROM statement_source_versions WHERE source_id = '40000000-0000-0000-0000-000000000001') IS NULL, 'history should hold the old (empty) fit';
+	ASSERT (SELECT version FROM statement_sources WHERE source_id = '40000000-0000-0000-0000-000000000001') = 2, 'version should be 2';
+	RAISE NOTICE 'PASS history with added columns';
 END $$;
 
 ROLLBACK;

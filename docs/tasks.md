@@ -34,7 +34,7 @@ Done when: my brother can open a shared hub link, see sourced statements with th
 - [ ] Primary source and optional citing source on statements
 - [x] Tier ladder and status weights as a config table, not hardcoded
 - [x] Database guard against evidence-link cycles
-- [ ] Seed script that imports the 7 hubs from the spreadsheet prototype
+- [x] Seed script that imports the 7 hubs from the spreadsheet prototype (`npm run db:seed`)
 
 **Scoring**
 

@@ -197,7 +197,6 @@ const sourceColumns = () => ({
 	tier: sourceTier().notNull().default('commentary'),
 	tierSetBy: tierSetBy().notNull().default('auto'),
 	doi: text(),
-	datasetId: uuid(),
 	isRetracted: boolean().notNull().default(false),
 	...versioned()
 });
@@ -206,7 +205,6 @@ export const sources = pgTable('sources', sourceColumns(), (t) => [
 	primaryKey({ columns: [t.id] }),
 	unique().on(t.url),
 	unique().on(t.doi),
-	foreignKey({ columns: [t.datasetId], foreignColumns: [datasets.id] }),
 	foreignKey({ columns: [t.createdBy], foreignColumns: [users.id] }),
 	foreignKey({ columns: [t.updatedBy], foreignColumns: [users.id] })
 ]);
@@ -215,7 +213,9 @@ export const sourceVersions = pgTable('source_versions', { ...sourceColumns(), .
 	index().on(t.id)
 ]);
 
-// Which sources back a statement, the exact quote, and the fit of each source.
+// Which sources back a statement, the exact quote, the fit of each source, and the data series
+// this citation traces to. The dataset lives here, not on the source, because one article can
+// cite several datasets (found while seeding the prototype).
 const statementSourceColumns = () => ({
 	id: uuid().notNull().defaultRandom(),
 	statementId: uuid().notNull(),
@@ -223,7 +223,8 @@ const statementSourceColumns = () => ({
 	quote: text(),
 	fit: numeric({ precision: 3, scale: 2 }), // empty = not checked yet, scored at settings.default_fit
 	...versioned(),
-	...removable()
+	...removable(),
+	datasetId: uuid() // added in migration 0002, so it sits after the shared columns
 });
 
 export const statementSources = pgTable('statement_sources', statementSourceColumns(), (t) => [
@@ -231,6 +232,7 @@ export const statementSources = pgTable('statement_sources', statementSourceColu
 	unique().on(t.statementId, t.sourceId),
 	foreignKey({ columns: [t.statementId], foreignColumns: [statements.id] }),
 	foreignKey({ columns: [t.sourceId], foreignColumns: [sources.id] }),
+	foreignKey({ columns: [t.datasetId], foreignColumns: [datasets.id] }),
 	check('statement_sources_fit_range', sql`${t.fit} is null or ${t.fit} between 0 and 1`)
 ]);
 
